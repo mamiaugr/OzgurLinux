@@ -20,7 +20,7 @@ Not: Proje geliştirme aşamasındadır. ISO henüz yayımlanmadı ve gerçek do
 * Portage + Flatpak: Sistemi Portage ile yönetin, uygulamaları Flathub’dan kurun.
 * Hazır çekirdek: gentoo-kernel-bin sayesinde çekirdek derlemek gerekmez.
 * Sade GRUB teması: Canlı ISO’da ve kurulu sistemde aynı mat görünüm.
-* 
+  
 🖥️ Açılış ekranı
 
 Temsili önizleme; gerçek açılış ekranında küçük farklar olabilir.
