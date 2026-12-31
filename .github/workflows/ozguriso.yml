@@ -32,6 +32,37 @@ jobs:
           s = open(p, encoding='utf-8').read()
           func = r'''# Bağımlılık sorunlarında ayarları uygula, döngüleri kır, yeniden dene
           opts+=(--backtrack=100)
+          # calamares, dev-libs/boost[python] istiyor; binhosttaki boost pythonsuz derlenmiş
+          if [ -f /etc/portage/package.use ]; then
+            printf '%s\n' 'dev-libs/boost python python_targets_python3_14' >> /etc/portage/package.use
+          else
+            mkdir -p /etc/portage/package.use
+            printf '%s\n' 'dev-libs/boost python python_targets_python3_14' > /etc/portage/package.use/ozgur-boost
+          fi
+          # binary-only seçenekleri kalırsa pythonlı boost hiçbir şekilde kurulamaz
+          if [ -f /etc/portage/make.conf ]; then
+            sed -i 's/--getbinpkgonly//g; s/--usepkgonly//g' /etc/portage/make.conf
+          fi
+          yeni_opts=()
+          for o in "${opts[@]}"; do
+            case "$o" in
+              --getbinpkgonly|--usepkgonly)
+                ;;
+              -[!-]*[GK]*)
+                o="${o//G/}"
+                o="${o//K/}"
+                if [ "$o" != "-" ]; then
+                  yeni_opts+=("$o")
+                fi
+                ;;
+              *)
+                yeni_opts+=("$o")
+                ;;
+            esac
+          done
+          # geri kalan paketler binary gelsin, sadece boost source derlensin
+          opts=("${yeni_opts[@]}" --getbinpkg '--getbinpkg-exclude=dev-libs/boost' '--usepkg-exclude=dev-libs/boost')
+          unset yeni_opts o
           kur() {
             emerge "${opts[@]}" "$@" && return 0
             echo "UYARI: emerge başarısız, düzeltip yeniden deniyorum: $*" >&2
