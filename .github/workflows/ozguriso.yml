@@ -1,0 +1,85 @@
+name: ISO derle
+on: workflow_dispatch
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Gerekli araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl gpg xz-utils unzip util-linux python3
+
+      - name: Disk alanı aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache /usr/share/swift
+          sudo docker image prune -af || true
+          df -h / /mnt
+
+      - name: Projeyi aç
+        run: |
+          zip=ozgurlinux.zip
+          if [ ! -f "$zip" ]; then zip=$(ls -1 ozgurlinux*.zip 2>/dev/null | tail -n1); fi
+          if [ -n "$zip" ] && [ -f "$zip" ]; then unzip -oq "$zip"; fi
+          test -f ozgurlinux/build.sh || { echo "HATA: ozgurlinux.zip depoda bulunamadı"; exit 1; }
+
+      - name: Bağımlılık düzeltmeleri
+        run: |
+          python3 - <<'PY'
+          p = 'ozgurlinux/chroot.sh'
+          s = open(p, encoding='utf-8').read()
+          func = r'''# Bağımlılık sorunlarında ayarları uygula, döngüleri kır, yeniden dene
+          opts+=(--backtrack=100)
+          kur() {
+            emerge "${opts[@]}" "$@" && return 0
+            echo "UYARI: emerge başarısız, düzeltip yeniden deniyorum: $*" >&2
+            etc-update --automode -5 /etc/portage || true
+            USE="-harfbuzz" emerge "${opts[@]}" --oneshot media-libs/freetype || true
+            USE="-tiff" emerge "${opts[@]}" --oneshot media-libs/libwebp || true
+            emerge "${opts[@]}" "$@"
+          }
+          '''
+          if 'kur()' not in s:
+              i = s.index('emerge "${opts[@]}"')
+              tail = s[i:].replace('emerge "${opts[@]}"', 'kur')
+              # döngü kırmak için kapatılan özellikler sonunda geri açılsın
+              tail = tail.replace('kur @preserved-rebuild\n',
+                                  'kur --update --deep --newuse @world\nkur @preserved-rebuild\n', 1)
+              open(p, 'w', encoding='utf-8').write(s[:i] + func + tail)
+          PY
+          bash -n ozgurlinux/chroot.sh
+
+      - name: Derle
+        run: |
+          set -o pipefail
+          work=/var/tmp/ozgur
+          if [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail / | tail -1)" ]; then work=/mnt/ozgur; fi
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          sudo MIN_GB=35 WORK="$work" OUT="$GITHUB_WORKSPACE/out" bash ozgurlinux/build.sh 2>&1 | tee derleme.log
+
+      - name: Hata özeti
+        if: failure()
+        run: |
+          touch derleme.log
+          echo '=== Sorunlu satırlar ==='
+          grep -nE '^!!!|\* ERROR:|masked by|REQUIRED_USE|[Cc]ircular dependenc|\[blocks B|slot conflict|unsatisfied|HATA:' derleme.log | head -n 60 || true
+          echo '=== Başarısız paketin günlüğü ==='
+          sudo find "${WORK:-/var/tmp/ozgur}/rootfs/var/tmp/portage" -name build.log -exec tail -n 40 {} + 2>/dev/null || true
+          echo '=== Son 40 satır ==='
+          tail -n 40 derleme.log
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: derleme-kaydi
+          path: derleme.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OzgurLinux-ISO
+          path: out/
+          compression-level: 0
+          if-no-files-found: error
