@@ -1,8 +1,15 @@
-Özgür yazılım. Sizin kurallarınız.
+Özgür yazılım.  
+Sizin kurallarınız.
 Gentoo’nun gücünü KDE Plasma’nın rahatlığıyla buluşturan, Türkçe açılan GNU/Linux dağıtımı.
-Kuruluma bakKeşfet
+
+
+
 ÖzgürLinux nedir?
 GNU araçları ve Linux çekirdeği üzerine kurulu bir işletim sistemi. Temelindeki Gentoo, paketleri ihtiyaca göre biçimlendirmeye izin verir. ÖzgürLinux bunun üstüne hazır bir masaüstü, grafik kurucu ve Türkçe ayarlar ekler; böylece ilk günden kullanmaya başlayabilirsiniz.
+
+
+
+
 
 KDE Plasma
 Panel, menü ve pencereleri dilediğiniz gibi düzenlediğiniz masaüstü.
