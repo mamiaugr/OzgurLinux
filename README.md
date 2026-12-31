@@ -1,5 +1,6 @@
 <div align="center">
 <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Gnulinux.svg/1280px-Gnulinux.svg.png" alt="GNU ve Tux" width="200">
+ 
  ÖzgürLinux
   
 Özgür yazılım. Sizin kurallarınız.
@@ -41,7 +42,9 @@ paket kur vlc        # paket kur
 paket kaldir vlc     # paket kaldır
 paket guncelle       # sistemi güncelle
 paket cekirdek       # çekirdeği güncelle
+
 Masaüstü uygulamaları için KDE Discover veya flatpak install flathub <uygulama> kullanılabilir.
+
 Hazır gelen uygulamalar: Firefox, LibreOffice, VLC, Dolphin, Konsole, Kate, Okular, Gwenview, Ark, Spectacle, KCalc ve KDE Partition Manager.
 
 🚀 Kurulum
@@ -53,6 +56,7 @@ Gerekenler: 64 bit (x86_64) bilgisayar, en az 3 GB RAM, 30 GB disk. Secure Boot 
 4. Adımları tamamlayıp yeniden başlatın.
 🔧 ISO’yu derlemek
 GitHub üzerinde: Actions → ISO derle → Run workflow. İş başarıyla biterse ISO, OzgurLinux-ISO adıyla indirilebilir.
+
 Linux bilgisayarda: (en az 40 GB boş alan gerekir)
 unzip ozgurlinux.zip
 cd ozgurlinux
